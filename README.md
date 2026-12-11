@@ -85,9 +85,9 @@ instead of 176 KB), so fewer shares go stale there.
 
 ```sh
 ## Download
-wget -c https://github.com/prlgts/pearly-gates/releases/download/v0.4.0/pearly-gates-0.4.0-linux-x86_64.tar.gz \
-&& tar xzf pearly-gates-0.4.0-linux-x86_64.tar.gz \
-&& cd pearly-gates-0.4.0-linux-x86_64
+wget -c https://github.com/prlgts/pearly-gates/releases/download/v0.4.1/pearly-gates-0.4.1-linux-x86_64.tar.gz \
+&& tar xzf pearly-gates-0.4.1-linux-x86_64.tar.gz \
+&& cd pearly-gates-0.4.1-linux-x86_64
 
 ## Check this machine (driver, libraries, GPU selftest) without mining
 ./prlgts check
@@ -113,7 +113,7 @@ To start it at boot, the package includes a systemd unit, `prlgts.service`, with
 comments:
 
 ```sh
-sudo mv pearly-gates-0.4.0-linux-x86_64 /opt/pearly-gates
+sudo mv pearly-gates-0.4.1-linux-x86_64 /opt/pearly-gates
 sudo cp /opt/pearly-gates/prlgts.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now prlgts
 journalctl -u prlgts -f                 # the miner's output
@@ -126,7 +126,7 @@ Create a flight sheet with a **Custom** miner and set its miner config to:
 | Field | Value |
 |---|---|
 | Miner name | `pearlygates` (filled in from the installation URL) |
-| Installation URL | `https://github.com/prlgts/pearly-gates/releases/download/v0.4.0/pearlygates-0.4.0.tar.gz` |
+| Installation URL | `https://github.com/prlgts/pearly-gates/releases/download/v0.4.1/pearlygates-0.4.1.tar.gz` |
 | Hash algorithm | `pearlhash` |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `stratum+ssl://prl-us.kryptex.network:8048` (or a server above) |
@@ -150,7 +150,7 @@ hashrate, shares, temperatures and fans to the HiveOS dashboard. Or import this 
                 "miner": "pearlygates",
                 "template": "%WAL%.%WORKER_NAME%",
                 "algo": "pearlhash",
-                "install_url": "https://github.com/prlgts/pearly-gates/releases/download/v0.4.0/pearlygates-0.4.0.tar.gz",
+                "install_url": "https://github.com/prlgts/pearly-gates/releases/download/v0.4.1/pearlygates-0.4.1.tar.gz",
                 "user_config": ""
             }
         }
@@ -163,7 +163,7 @@ Logs on the rig: `/var/log/miner/custom/pearlygates.log` (all GPUs) and
 
 #### Windows
 
-1. Download and unzip `pearly-gates-0.4.0-windows-x86_64.zip`.
+1. Download and unzip the [Windows package](https://github.com/prlgts/pearly-gates/releases/download/v0.4.1/pearly-gates-0.4.1-windows-x86_64.zip).
 2. Right-click `prlgts.conf` → Edit (or open it in Notepad), then set:
    - `user`: your Kryptex username (`krxXXXXXXX`) or PRL address
    - `worker`: a name for this rig (e.g. `rig01`)
@@ -246,6 +246,10 @@ and an undervolt offset. `prlgts power` lists them, and the package's `prlgts.co
 - Measured on one RTX 5090 on Linux, mining with `check = 32` and no differing tiles, five minutes
   per setting; profit at ~$0.25/kWh and $0.0262 per TH/s per day. On Windows, `500` and `540` have had
   a short run each (`500`: 387–394 TH/s, no differing tiles).
+- In v0.4.1 the RTX 5090 selects a faster kernel at `power = 500`. Across six paired offline runs
+  on Linux, it averaged 394.40 TH/s against 392.48 TH/s at 499.99 W for both builds. The paired
+  gain was 0.49% (95% interval +0.41% to +0.57%). A separate 30-minute run with `--check 32`
+  averaged 392.06 TH/s at 499.99 W and found zero differing tiles.
 - `w` in the display steps to the next setting; `prlgts power 540` does the same from another shell.
   Either way the choice is saved to `prlgts.conf`.
 - The settings are on only while the GPU is mining. A small guard process (a second `prlgts`) puts
