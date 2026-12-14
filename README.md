@@ -23,13 +23,8 @@ from the tensor cores up: **+2.3 % over the fastest other miners** on a hot card
 
 ## What's new in 0.5.0
 
-PearlyGates automatically selects faster settings for the RTX 5090. Keep your
-existing pool and account settings. If you downloaded the first 0.5.0 build,
-[download the updated package](https://github.com/prlgts/pearly-gates/releases/tag/v0.5.0)
-for your system.
-
-Mining requires a connection to Kryptex for the [2% developer fee](#dev-fee),
-including when you use another pool. If that connection fails, the miner stops.
+[PearlyGates 0.5.0](https://github.com/prlgts/pearly-gates/releases/tag/v0.5.0) delivered **about 1.7% higher hashrate**
+in our RTX 5090 tests using the 500 W preset. The speedup applies automatically.
 
 ## Live display
 
@@ -59,6 +54,9 @@ from another shell (for a service or over SSH); a pause lasts until you resume, 
 restart. Paused time does not count toward the dev fee.
 
 ## Installation
+
+Mining requires a connection to Kryptex for the [2% developer fee](#dev-fee),
+including when you use another pool. If that connection fails, the miner stops.
 
 #### Servers
 
