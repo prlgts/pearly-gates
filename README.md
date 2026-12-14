@@ -20,8 +20,16 @@ from the tensor cores up: **+2.3 % over the fastest other miners** on a hot card
 - The miners took turns, 3 runs each, every run starting from a card cooled to 45 °C
 - Hashrates are each miner's own reading (tera multiply-accumulates per second, the unit pools use)
 - Our three hot runs: 418.0, 417.9 and 418.1 TH/s
-- Other RTX 50-series cards run the same code but are not tuned for yet: run `prlgts bench` to see
-  what yours does
+
+## What's new in 0.5.0
+
+PearlyGates automatically selects faster settings for the RTX 5090. Keep your
+existing pool and account settings. If you downloaded the first 0.5.0 build,
+[download the updated package](https://github.com/prlgts/pearly-gates/releases/tag/v0.5.0)
+for your system.
+
+Mining requires a connection to Kryptex for the [2% developer fee](#dev-fee),
+including when you use another pool. If that connection fails, the miner stops.
 
 ## Live display
 
@@ -78,18 +86,18 @@ Your pool user is your Kryptex username (`krxXXXXXXX`) or your PRL address.
 | `kryptex` (default) | Kryptex | tested |
 | `luckypool` | LuckyPool | not yet tested on the live pool |
 
-A pool that speaks neither format fails at login. Kryptex also takes compressed proofs (5 KB
-instead of 176 KB), so fewer shares go stale there.
+Use a pool that supports one of these formats. The separate developer fee
+connection always uses Kryptex over TLS on port 8048.
 
 #### Linux (NVIDIA)
 
 ```sh
 ## Download
-wget -c https://github.com/prlgts/pearly-gates/releases/download/v0.4.1/pearly-gates-0.4.1-linux-x86_64.tar.gz \
-&& tar xzf pearly-gates-0.4.1-linux-x86_64.tar.gz \
-&& cd pearly-gates-0.4.1-linux-x86_64
+wget -c https://github.com/prlgts/pearly-gates/releases/download/v0.5.0/pearly-gates-0.5.0-linux-x86_64.tar.gz \
+&& tar xzf pearly-gates-0.5.0-linux-x86_64.tar.gz \
+&& cd pearly-gates-0.5.0-linux-x86_64
 
-## Check this machine (driver, libraries, GPU selftest) without mining
+## Check your driver and GPU
 ./prlgts check
 
 ## Set your pool user: the user line (and pool / worker if you like)
@@ -113,7 +121,7 @@ To start it at boot, the package includes a systemd unit, `prlgts.service`, with
 comments:
 
 ```sh
-sudo mv pearly-gates-0.4.1-linux-x86_64 /opt/pearly-gates
+sudo mv pearly-gates-0.5.0-linux-x86_64 /opt/pearly-gates
 sudo cp /opt/pearly-gates/prlgts.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now prlgts
 journalctl -u prlgts -f                 # the miner's output
@@ -126,7 +134,7 @@ Create a flight sheet with a **Custom** miner and set its miner config to:
 | Field | Value |
 |---|---|
 | Miner name | `pearlygates` (filled in from the installation URL) |
-| Installation URL | `https://github.com/prlgts/pearly-gates/releases/download/v0.4.1/pearlygates-0.4.1.tar.gz` |
+| Installation URL | `https://github.com/prlgts/pearly-gates/releases/download/v0.5.0/pearlygates-0.5.0.tar.gz` |
 | Hash algorithm | `pearlhash` |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `stratum+ssl://prl-us.kryptex.network:8048` (or a server above) |
@@ -150,7 +158,7 @@ hashrate, shares, temperatures and fans to the HiveOS dashboard. Or import this 
                 "miner": "pearlygates",
                 "template": "%WAL%.%WORKER_NAME%",
                 "algo": "pearlhash",
-                "install_url": "https://github.com/prlgts/pearly-gates/releases/download/v0.4.1/pearlygates-0.4.1.tar.gz",
+                "install_url": "https://github.com/prlgts/pearly-gates/releases/download/v0.5.0/pearlygates-0.5.0.tar.gz",
                 "user_config": ""
             }
         }
@@ -163,7 +171,7 @@ Logs on the rig: `/var/log/miner/custom/pearlygates.log` (all GPUs) and
 
 #### Windows
 
-1. Download and unzip the [Windows package](https://github.com/prlgts/pearly-gates/releases/download/v0.4.1/pearly-gates-0.4.1-windows-x86_64.zip).
+1. Download and unzip the [Windows package](https://github.com/prlgts/pearly-gates/releases/download/v0.5.0/pearly-gates-0.5.0-windows-x86_64.zip).
 2. Right-click `prlgts.conf` → Edit (or open it in Notepad), then set:
    - `user`: your Kryptex username (`krxXXXXXXX`) or PRL address
    - `worker`: a name for this rig (e.g. `rig01`)
@@ -186,7 +194,6 @@ Startup. `prlgts.exe autostart off` removes it.
 ```sh
 ./prlgts selftest                                   # must print SELF-TEST PASS
 ./prlgts mine --pool stratum+ssl://prl-us.kryptex.network:8048 --user krxXXXXXXX --worker rig01
-./prlgts bench --seconds 30                         # offline hashrate, power and clocks
 ./prlgts help                                       # all options
 ```
 
@@ -205,7 +212,7 @@ On Windows use `prlgts.exe` in the same way.
 
 ## GPU power and clock settings
 
-`mine`, `bench` and `gpuset` take power and clock settings, applied through the driver and restored
+`mine` and `gpuset` take power and clock settings, applied through the driver and restored
 when the miner exits. They need root on Linux (`sudo ./prlgts`) or *Run as administrator*
 on Windows; put them in `prlgts.conf` (`gpu-plimit = 500`) or on the command line.
 
@@ -243,13 +250,9 @@ and an undervolt offset. `prlgts power` lists them, and the package's `prlgts.co
 | `475` | 475 W, 2500 MHz, +400 | 378 | −$4.2 |
 | `450` | 450 W, 2500 MHz, +400 | 364 | −$10.4 |
 
-- Measured on one RTX 5090 on Linux, mining with `check = 32` and no differing tiles, five minutes
+- These earlier results were measured on one RTX 5090 on Linux, mining with `check = 32` and no differing tiles, five minutes
   per setting; profit at ~$0.25/kWh and $0.0262 per TH/s per day. On Windows, `500` and `540` have had
   a short run each (`500`: 387–394 TH/s, no differing tiles).
-- In v0.4.1 the RTX 5090 selects a faster kernel at `power = 500`. Across six paired offline runs
-  on Linux, it averaged 394.40 TH/s against 392.48 TH/s at 499.99 W for both builds. The paired
-  gain was 0.49% (95% interval +0.41% to +0.57%). A separate 30-minute run with `--check 32`
-  averaged 392.06 TH/s at 499.99 W and found zero differing tiles.
 - `w` in the display steps to the next setting; `prlgts power 540` does the same from another shell.
   Either way the choice is saved to `prlgts.conf`.
 - The settings are on only while the GPU is mining. A small guard process (a second `prlgts`) puts
@@ -275,10 +278,14 @@ sha256sum -c SHA256SUMS --ignore-missing
 
 ## Dev fee
 
-PearlyGates keeps a 2 % dev fee, the same as the fastest other miners: about 1 minute in every 50
-is mined for the developer. The miner prints the fee at start and marks each fee period in its
-output. On pools other than Kryptex, the fee minute runs on a separate connection to Kryptex, and
-your own pool connection stays open.
+The developer fee is **2% of mining time**. After 49 minutes of mining for
+you, PearlyGates mines for the developer for one minute. The display marks
+each fee period. Paused time does not count.
+
+PearlyGates keeps a separate connection to Kryptex for the fee. The worker
+name includes the GPU model and a hash of its UUID to distinguish cards.
+If Kryptex cannot authorize the connection or the connection drops, mining
+stops. Check your network and restart PearlyGates.
 
 ## License
 
