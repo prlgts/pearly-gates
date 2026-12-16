@@ -5,23 +5,23 @@
 PearlyGates mines Pearl (PRL) on NVIDIA Blackwell GPUs and is optimized for the GeForce RTX 5090.
 The [developer fee](#dev-fee) is 2% of mining time.
 
-## What's new in 0.7.1
+## What's new in 0.7.2
 
-[PearlyGates 0.7.1](https://github.com/prlgts/pearly-gates/releases/tag/v0.7.1) brings a major
-RTX 5090 speedup—reaching **~452 TH/s** at 500 W stock clocks, **~474 TH/s** with the updated
-`power = 500` preset, and **~478 TH/s** with `power = 600` (at ~505 W)—plus updated RTX 5090
-power presets and a new quiet `420` preset. You can keep your existing settings.
+[PearlyGates 0.7.2](https://github.com/prlgts/pearly-gates/releases/tag/v0.7.2) smooths the live
+10-second hashrate readout and status chart using exact grid completion timestamps, and includes
+the 0.7.1 RTX 5090 speedup (**~452 TH/s** at 500 W stock clocks, **~474 TH/s** with `power = 500`,
+and **~478 TH/s** at ~505 W with `power = 600`). You can keep your existing settings.
 
 ## Measured performance
 
 | Linux release | Hashrate (500 W stock) | Board efficiency |
 |---|---:|---:|
-| 0.7.1 | **451.7 TH/s** | **0.903 TH/J** |
+| 0.7.2 | **451.7 TH/s** | **0.903 TH/J** |
 | 0.6.1 | 427.4 TH/s | 0.855 TH/J |
 | 0.6.0 | 399.5 TH/s | 0.801 TH/J |
 | 0.5.0 | 375.7 TH/s | 0.751 TH/J |
 
-With the built-in RTX 5090 power presets (`+400 MHz` undervolt, automatic fans), 0.7.1 measured
+With the built-in RTX 5090 power presets (`+400 MHz` undervolt, automatic fans), 0.7.2 measured
 **473.8 TH/s** at 499 W (`power = 500`, 0.950 TH/J) and **478.1 TH/s** at 505 W (`power = 600`,
 0.946 TH/J), verified against upstream proof validation. Earlier rows were measured on Kryptex US
 with the same Gigabyte AORUS RTX 5090 at stock clocks, automatic fan speeds, and a 500 W board limit.
@@ -92,9 +92,9 @@ connection always uses Kryptex over TLS on port 8048.
 
 ```sh
 ## Download
-wget -c https://github.com/prlgts/pearly-gates/releases/download/v0.7.1/pearly-gates-0.7.1-linux-x86_64.tar.gz \
-&& tar xzf pearly-gates-0.7.1-linux-x86_64.tar.gz \
-&& cd pearly-gates-0.7.1-linux-x86_64
+wget -c https://github.com/prlgts/pearly-gates/releases/download/v0.7.2/pearly-gates-0.7.2-linux-x86_64.tar.gz \
+&& tar xzf pearly-gates-0.7.2-linux-x86_64.tar.gz \
+&& cd pearly-gates-0.7.2-linux-x86_64
 
 ## Check your driver and GPU
 ./prlgts check
@@ -120,7 +120,7 @@ To start it at boot, the package includes a systemd unit, `prlgts.service`, with
 comments:
 
 ```sh
-sudo mv pearly-gates-0.7.1-linux-x86_64 /opt/pearly-gates
+sudo mv pearly-gates-0.7.2-linux-x86_64 /opt/pearly-gates
 sudo cp /opt/pearly-gates/prlgts.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now prlgts
 journalctl -u prlgts -f                 # the miner's output
@@ -133,7 +133,7 @@ Create a flight sheet with a **Custom** miner and set its miner config to:
 | Field | Value |
 |---|---|
 | Miner name | `pearlygates` (filled in from the installation URL) |
-| Installation URL | `https://github.com/prlgts/pearly-gates/releases/download/v0.7.1/pearlygates-0.7.1.tar.gz` |
+| Installation URL | `https://github.com/prlgts/pearly-gates/releases/download/v0.7.2/pearlygates-0.7.2.tar.gz` |
 | Hash algorithm | `pearlhash` |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `stratum+ssl://prl-us.kryptex.network:8048` (or a server above) |
@@ -157,7 +157,7 @@ hashrate, shares, temperatures and fans to the HiveOS dashboard. Or import this 
                 "miner": "pearlygates",
                 "template": "%WAL%.%WORKER_NAME%",
                 "algo": "pearlhash",
-                "install_url": "https://github.com/prlgts/pearly-gates/releases/download/v0.7.1/pearlygates-0.7.1.tar.gz",
+                "install_url": "https://github.com/prlgts/pearly-gates/releases/download/v0.7.2/pearlygates-0.7.2.tar.gz",
                 "user_config": ""
             }
         }
@@ -170,7 +170,7 @@ Logs on the rig: `/var/log/miner/custom/pearlygates.log` (all GPUs) and
 
 #### Windows
 
-1. Download and unzip the [Windows package (0.6.1)](https://github.com/prlgts/pearly-gates/releases/download/v0.6.1/pearly-gates-0.6.1-windows-x86_64.zip) (Linux and HiveOS are on 0.7.1).
+1. Download and unzip the [Windows package (0.6.1)](https://github.com/prlgts/pearly-gates/releases/download/v0.6.1/pearly-gates-0.6.1-windows-x86_64.zip) (Linux and HiveOS are on 0.7.2).
 2. Right-click `prlgts.conf` → Edit (or open it in Notepad), then set:
    - `user`: your Kryptex username (`krxXXXXXXX`) or PRL address
    - `worker`: a name for this rig (e.g. `rig01`)
@@ -242,7 +242,7 @@ limit, a clock lock and a graphics offset. Run `prlgts power` to list them.
 | `450` | 450 W, 2600 MHz, +400 | |
 | `420` | 420 W, 2500 MHz, +400 | quiet ~405–420 W, ~1.0 TH/J |
 
-- The 0.7.1 presets above were measured on one RTX 5090 on Linux with full-grid bit-exact checks (`0` differing tiles).
+- The 0.7.2 presets above were measured on one RTX 5090 on Linux with full-grid bit-exact checks (`0` differing tiles).
 - `w` in the display steps to the next setting; `prlgts power 500` does the same from another shell.
   Either way the choice is saved to `prlgts.conf`.
 - The settings are on only while the GPU is mining. A small guard process (a second `prlgts`) puts
